@@ -30,7 +30,7 @@ export const HeritageStorySection = () => {
           <div className="lg:col-span-5 space-y-4">
             <div className="rounded-2xl overflow-hidden border border-gold-300/15 shadow-sm">
               <img
-                src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80"
+                src="https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1795984022/yenat_market/site/stock/photo-1596040033229-a9821ebd058d.jpg"
                 alt="Vibrant piles of authentic Ethiopian spices including berbere and turmeric"
                 className="w-full h-72 object-cover"
                 loading="lazy"

@@ -2,17 +2,16 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+import { cld } from './SafeImg.jsx';
 
 const SLIDE_MS = 2500;
 const SLIDE_TRANSITION_MS = 650;
 const EASE = [0.16, 1, 0.3, 1];
 const pad = (n) => String(n).padStart(2, '0');
 
-// Ask Cloudinary for a resized, auto-format/quality version (local images pass through)
-const cld = (url, w) => (url.includes('/image/upload/') ? url.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${w}/`) : url);
 
 /** Video slide: muted autoplay, sped up, restarts from 0 each time it becomes active. */
-const SlideVideo = ({ slide, active = true, className = '', ...rest }) => {
+const SlideVideo = ({ slide, active = true, onEnded, onPlaying, className = '', ...rest }) => {
   const ref = useRef(null);
   const rate = slide.playbackRate ?? 1;
   const applyRate = () => {
@@ -24,10 +23,17 @@ const SlideVideo = ({ slide, active = true, className = '', ...rest }) => {
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (active) {
-      v.currentTime = 0;
+    v.muted = true; // React doesn't reliably set the muted attribute — autoplay needs it
+    // Only the copy that's actually on screen plays (the other layout is display:none)
+    if (active && v.offsetParent !== null) {
+      v.preload = 'auto';
+      try { v.currentTime = 0; } catch { /* not loaded yet */ }
       applyRate();
-      v.play().catch(() => {});
+      const p = v.play();
+      p?.catch(() => {
+        // autoplay refused → retry once the data is ready
+        v.addEventListener('canplay', () => v.play().catch(() => onEnded?.()), { once: true });
+      });
     } else {
       v.pause();
     }
@@ -37,22 +43,47 @@ const SlideVideo = ({ slide, active = true, className = '', ...rest }) => {
     <video
       ref={ref}
       src={slide.mediaUrl}
+      poster={posterOf(slide.mediaUrl)}
       muted
+      autoPlay={false}
       playsInline
-      loop
-      preload={active ? 'auto' : 'metadata'}
+      disablePictureInPicture
+      preload="none"
       onLoadedMetadata={applyRate}
       onPlay={applyRate}
+      onRateChange={() => ref.current && ref.current.playbackRate !== rate && applyRate()}
+      onPlaying={() => {
+        applyRate();
+        const d = ref.current?.duration;
+        if (active && d && isFinite(d)) onPlaying?.((d / rate) * 1000);
+      }}
+      onEnded={() => {
+        if (!active) return;
+        if (onEnded?.() === false) {
+          const v = ref.current;
+          v.currentTime = 0;
+          v.play().catch(() => {});
+        }
+      }}
+      onError={() => active && onEnded?.()}
       className={className}
       {...rest}
     />
   );
 };
 
-/** Renders an image or a video depending on slide.type */
-const Media = ({ slide, width, active, className, ...rest }) =>
-  slide.type === 'video' ? (
-    <SlideVideo slide={slide} active={active} className={className} aria-label={rest.alt} />
+/** First frame of a Cloudinary video as a jpg (shows instantly while the video loads) */
+const posterOf = (url) =>
+  url.includes('/video/upload/')
+    ? url.replace(/\/video\/upload\/(?:[^/]*\/)?(v\d+)/, '/video/upload/so_0,f_auto,q_auto:good,w_900/$1').replace(/\.mp4$/, '.jpg')
+    : undefined;
+
+/** Renders an image or a video depending on slide.type (thumbnails show the video's poster only) */
+const Media = ({ slide, width, active, thumb, onEnded, onPlaying, className, ...rest }) =>
+  slide.type === 'video' && !thumb ? (
+    <SlideVideo slide={slide} active={active} onEnded={onEnded} onPlaying={onPlaying} className={className} style={rest.style} aria-label={rest.alt} />
+  ) : slide.type === 'video' ? (
+    <img src={posterOf(slide.mediaUrl)} className={className} {...rest} />
   ) : (
     <img src={cld(slide.mediaUrl, width)} className={className} {...rest} />
   );
@@ -76,12 +107,26 @@ export const PhotoGallery = ({ slides, label }) => {
   const next = useCallback(() => setActive((a) => (a + 1) % total), [total]);
   const prev = useCallback(() => setActive((a) => (a - 1 + total) % total), [total]);
 
-  // Auto-advance (pauses on hover, touch, or while the viewer is open)
+  const isVideo = slides[active]?.type === 'video';
+  const [videoMs, setVideoMs] = useState(null); // known once the active video is actually playing
+  useEffect(() => setVideoMs(null), [active]);
+
+  // Auto-advance (pauses on hover, touch, or while the viewer is open).
+  // Photos: fixed timer. Videos: play through once (at their playbackRate), then advance on 'ended';
+  // a long safety timer covers a video that never loads.
   useEffect(() => {
     if (paused || viewer) return;
-    const t = setTimeout(next, slides[active]?.duration ?? SLIDE_MS);
+    const t = setTimeout(next, isVideo ? 30000 : slides[active]?.duration ?? SLIDE_MS);
     return () => clearTimeout(t);
-  }, [active, paused, viewer, next, slides]);
+  }, [active, paused, viewer, next, slides, isVideo]);
+
+  const pausedRef = useRef(false);
+  pausedRef.current = paused || viewer;
+  // returns false while paused (hover / viewer) → the video replays instead of moving on
+  const onVideoEnded = useCallback(() => {
+    if (pausedRef.current) return false;
+    next();
+  }, [next]);
 
   useEffect(() => {
     const el = thumbRefs.current[active];
@@ -117,14 +162,16 @@ export const PhotoGallery = ({ slides, label }) => {
   };
 
   const slide = slides[active];
-  const slideMs = slide.duration ?? SLIDE_MS;
+  // video: real play time at its speed (bar waits until it actually starts playing)
+  const slideMs = isVideo ? videoMs ?? 1e9 : slide.duration ?? SLIDE_MS;
+  const barRunning = !(paused || viewer) && (!isVideo || videoMs != null);
 
   const Progress = () => (
     <span className="absolute inset-x-0 bottom-0 z-20 h-[3px] bg-forest-950/50">
       <span
-        key={`${active}-${paused}-${viewer}`}
+        key={`${active}-${paused}-${viewer}-${videoMs}`}
         className="slide-progress block h-full bg-gold-400"
-        style={{ animationDuration: `${slideMs}ms`, animationPlayState: paused || viewer ? 'paused' : 'running' }}
+        style={{ animationDuration: `${slideMs}ms`, animationPlayState: barRunning ? 'running' : 'paused' }}
       />
     </span>
   );
@@ -138,7 +185,7 @@ export const PhotoGallery = ({ slides, label }) => {
       aria-label={label}
     >
       {/* ═════ Tablet & desktop — expanding portrait panels ═════ */}
-      <div className="@container hidden h-[520px] gap-2.5 sm:flex lg:h-[620px]">
+      <div className="@container hidden h-[520px] gap-2.5 md:flex lg:h-[620px]">
         {slides.map((s, i) => {
           const on = i === active;
           return (
@@ -157,6 +204,8 @@ export const PhotoGallery = ({ slides, label }) => {
                 slide={s}
                 width={1000}
                 active={on && !viewer}
+                onEnded={onVideoEnded}
+                onPlaying={setVideoMs}
                 loading="lazy"
                 alt={on ? s.title : ''}
                 draggable={false}
@@ -199,14 +248,14 @@ export const PhotoGallery = ({ slides, label }) => {
       </div>
 
       {/* ═════ Phones — one tall photo, swipeable ═════ */}
-      <div className="sm:hidden">
+      <div className="mx-auto w-full max-w-[34rem] md:hidden">
         <div
-          className="photo aspect-[4/5] overflow-hidden"
+          className="photo aspect-[3/4] max-h-[78svh] w-full touch-pan-y overflow-hidden"
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >
           <div
-            className="flex h-full w-full ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+            className="flex h-full transition-transform ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
             style={{
               width: `${total * 100}%`,
               transform: `translateX(-${active * (100 / total)}%)`,
@@ -214,20 +263,42 @@ export const PhotoGallery = ({ slides, label }) => {
             }}
           >
             {slides.map((s, i) => (
-              <Media
-                key={s.mediaUrl}
-                slide={s}
-                width={900}
-                active={i === active && !viewer}
-                alt={s.title}
-                draggable={false}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                className="h-full w-full shrink-0 object-cover"
-                style={{ width: `${100 / total}%` }}
-              />
+              <div key={s.mediaUrl} className="relative h-full shrink-0 overflow-hidden" style={{ width: `${100 / total}%` }}>
+                {/* soft blurred fill so the whole photo shows without cropping or zooming */}
+                {s.type !== 'video' && (
+                  <img
+                    src={cld(s.mediaUrl, 200)}
+                    alt=""
+                    aria-hidden
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
+                  />
+                )}
+                <Media
+                  slide={s}
+                  width={900}
+                  active={i === active && !viewer}
+                  onEnded={onVideoEnded}
+                  onPlaying={setVideoMs}
+                  alt={s.title}
+                  draggable={false}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  className="relative block h-full w-full object-contain"
+                />
+              </div>
             ))}
           </div>
           <span className="photo-shade pointer-events-none absolute inset-0" aria-hidden />
+
+          {/* prev / next arrows (same feel as the desktop controls) */}
+          {[
+            { fn: prev, Icon: ChevronLeft, l: 'Previous photo', pos: 'left-2.5' },
+            { fn: next, Icon: ChevronRight, l: 'Next photo', pos: 'right-2.5' },
+          ].map(({ fn, Icon, l, pos }) => (
+            <button key={l} type="button" onClick={fn} aria-label={l} className={`icon-btn absolute top-1/2 z-10 h-9 w-9 -translate-y-1/2 ${pos}`}>
+              <Icon className="h-4 w-4" />
+            </button>
+          ))}
 
           <span className="badge badge-glass absolute left-3.5 top-3.5 tabular-nums">
             {pad(active + 1)} <span className="text-gold-300">/ {pad(total)}</span>
@@ -259,7 +330,7 @@ export const PhotoGallery = ({ slides, label }) => {
                 i === active ? 'ring-2 ring-gold-400 ring-offset-2 ring-offset-forest-800' : 'opacity-50'
               }`}
             >
-              <Media slide={s} width={240} active={false} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <Media slide={s} width={240} thumb active={false} alt="" className="h-full w-full object-cover" loading="lazy" />
             </button>
           ))}
         </div>
@@ -346,7 +417,7 @@ export const PhotoGallery = ({ slides, label }) => {
                         i === active ? 'ring-2 ring-gold-400 ring-offset-2 ring-offset-forest-950' : 'opacity-45 hover:opacity-100'
                       }`}
                     >
-                      <Media slide={s} width={240} active={false} alt="" className="h-full w-full object-cover" />
+                      <Media slide={s} width={240} thumb active={false} alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
                 </div>

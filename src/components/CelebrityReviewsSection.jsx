@@ -116,7 +116,7 @@ export const CelebrityReviewsSection = () => {
             <div className="pointer-events-none absolute -bottom-3 -left-3 hidden h-full w-full rounded-[30px] border border-gold-400/40 sm:block" aria-hidden />
             <div className="photo aspect-[3/2] sm:aspect-[2/1]">
               <img
-                src="https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto,w_1200/v1792350716/yenat_market/store/inside_yenat_market_store.jpg"
+                src="https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1792350716/yenat_market/store/inside_yenat_market_store.jpg"
                 alt="Inside Yenat Market Ethiopian grocery shelves and fresh butchery counter in Las Vegas"
                 className="h-full w-full object-cover"
                 loading="lazy"

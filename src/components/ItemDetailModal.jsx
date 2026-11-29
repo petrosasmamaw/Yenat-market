@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { STORE_INFO } from '../data/marketData.js';
 import { X, Phone, MapPin, Sparkles, Box, MessageCircle, Navigation } from 'lucide-react';
+import { SafeImg } from './SafeImg.jsx';
 
 export const ItemDetailModal = ({ item, onClose }) => {
   useEffect(() => {
@@ -26,7 +27,7 @@ export const ItemDetailModal = ({ item, onClose }) => {
       >
         {/* Image header */}
         <div className="relative h-60 shrink-0 overflow-hidden bg-forest-950 sm:h-80">
-          <img src={item.image} alt={item.name} className="hero-kenburns h-full w-full object-cover" />
+          <SafeImg src={item.image} width={1200} alt={item.name} className="hero-kenburns h-full w-full object-cover" />
           <div className="photo-shade pointer-events-none absolute inset-0" />
           <div className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-teff-50/50 sm:hidden" />
           <button onClick={onClose} className="icon-btn absolute right-4 top-4" aria-label="Close">

@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { MARKET_ITEMS } from '../data/marketData.js';
 import { ArrowLeft, Search, X, SearchX } from 'lucide-react';
+import { SafeImg } from './SafeImg.jsx';
 
 // Display order + friendly labels for each department
 const CATEGORIES = [
@@ -22,7 +23,7 @@ export const ProductCard = ({ item, onSelect }) => (
     className="group flex flex-col overflow-hidden rounded-[18px] border border-line bg-panel text-left transition-all duration-300 active:scale-[0.98] hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_24px_40px_-26px_rgb(0_0_0/0.8)]"
   >
     <span className="relative block aspect-square overflow-hidden bg-panel-2">
-      <img src={item.image} alt={item.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.07]" loading="lazy" />
+      <SafeImg src={item.image} width={600} alt={item.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.07]" loading="lazy" />
       {SIGNATURE_IDS.has(item.id) && (
         <span className="badge badge-red absolute left-2 top-2 px-2 text-[9.5px]">
           Signature

@@ -2,16 +2,17 @@ import { STORE_INFO } from '../data/marketData.js';
 import { Flame, Phone, MessageCircle, Truck, Leaf, Ban, Scale } from 'lucide-react';
 import { PhotoGallery } from './PhotoGallery.jsx';
 import { Reveal } from './Reveal.jsx';
+import { SafeImg } from './SafeImg.jsx';
 
 const GALLERY_SLIDES = [
   {
-    mediaUrl: '/ceremony/butcher-cutting-fresh.jpg',
+    mediaUrl: 'https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1795983967/yenat_market/site/ceremony/butcher-cutting-fresh.jpg',
     title: 'Cut Fresh to Order at Our Butcher Counter',
     caption: 'Every order is hand-carved in Suite 102 — tibs, kitfo and ceremony portions trimmed to your exact weight by the pound.',
   },
   {
     // 8s clip played at 2x → shows for 4s
-    mediaUrl: '/ceremony/ceremony-video.mp4',
+    mediaUrl: 'https://res.cloudinary.com/dkcanqmko/video/upload/q_auto:good,vc_h264,f_mp4/v1795984005/yenat_market/site/ceremony/ceremony-video.mp4',
     type: 'video',
     playbackRate: 2,
     duration: 4000,
@@ -19,7 +20,7 @@ const GALLERY_SLIDES = [
     caption: 'A quick look inside Yenat Market — fresh grass-fed cuts prepared by hand, sold by the pound.',
   },
   {
-    mediaUrl: '/ceremony/van-hanging-beef.jpg',
+    mediaUrl: 'https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1795983970/yenat_market/site/ceremony/van-hanging-beef.jpg',
     title: 'Chilled Van Delivery — Whole Grass-Fed Beef Quarters',
     caption: 'Fresh beef quarters hung on rails inside our refrigerated van, delivered cold and clean to your event, church hall or home.',
   },
@@ -153,7 +154,8 @@ export const SigaButcherySection = () => {
         <Reveal className="card mt-6 overflow-hidden">
           <div className="grid grid-cols-1 items-stretch md:grid-cols-12">
             <div className="relative h-72 overflow-hidden md:col-span-4 md:h-auto md:min-h-[340px]">
-              <img
+              <SafeImg
+                width={700}
                 src="https://res.cloudinary.com/dkcanqmko/image/upload/c_crop,x_0,y_205,w_472,h_717/v1792346478/yenat_market/meat/sheep_goat_house_delivery.jpg"
                 alt="Whole and half grass-fed sheep and goat with direct home delivery in Las Vegas"
                 className="absolute inset-0 h-full w-full object-cover"

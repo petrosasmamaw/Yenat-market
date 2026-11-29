@@ -3,6 +3,7 @@ import { MARKET_ITEMS, STORE_INFO } from '../data/marketData.js';
 import { ProductCard } from './MarketPage.jsx';
 import { Reveal } from './Reveal.jsx';
 import { Search, Sparkles, Box, ArrowRight, ArrowUpRight, Grid, Layers } from 'lucide-react';
+import { SafeImg } from './SafeImg.jsx';
 
 // Signature butchery cuts shown first in the default view
 const SIGNATURE_CUT_IDS = ['siga-ye-tibs', 'siga-ye-kitfo', 'siga-ye-tire', 'siga-ye-chkna'];
@@ -103,8 +104,9 @@ export const DepartmentsShowcase = ({
     >
       {/* Image */}
       <div className={`relative overflow-hidden bg-panel-2 ${signature ? 'aspect-[4/3]' : 'aspect-[16/10]'}`}>
-        <img
+        <SafeImg
           src={item.image}
+          width={700}
           alt={item.name}
           className="h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.07]"
           loading="lazy"

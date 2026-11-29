@@ -48,7 +48,7 @@ export const DeliveryServiceSection = () => {
           <Reveal as="figure" className="lg:col-span-7">
             <div className="photo group aspect-square sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[560px]">
               <img
-                src="https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto,w_1400/v1792350713/yenat_market/delivery/yenat_real_delivery_van.jpg"
+                src="https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1792350713/yenat_market/delivery/yenat_real_delivery_van.jpg"
                 alt="Yenat Market delivery van delivering fresh Ethiopian groceries and meat across Las Vegas"
                 className="absolute inset-0 h-full w-full object-cover object-[38%_50%] transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
                 loading="lazy"
