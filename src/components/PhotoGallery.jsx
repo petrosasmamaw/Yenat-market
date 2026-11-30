@@ -129,8 +129,13 @@ export const PhotoGallery = ({ slides, label }) => {
   }, [next]);
 
   useEffect(() => {
+    // Scroll only the thumbnail strip horizontally — scrollIntoView would also
+    // scroll the whole page down to the gallery on load / every slide change.
     const el = thumbRefs.current[active];
-    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    const strip = el?.parentElement;
+    if (!el || !strip) return;
+    const left = el.offsetLeft - strip.offsetLeft - (strip.clientWidth - el.clientWidth) / 2;
+    strip.scrollTo({ left, behavior: 'smooth' });
   }, [active]);
 
   // Viewer: keyboard + scroll lock

@@ -27,6 +27,12 @@ export default function App() {
   const [selectedItem, setSelectedItem] = useState(null);
   const [route, setRoute] = useState(getRoute);
 
+  // Always start at the top on reload (don't restore the previous scroll position)
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+  }, []);
+
   useEffect(() => {
     const onHash = () => {
       const next = getRoute();
