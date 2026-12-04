@@ -97,6 +97,7 @@
   color: var(--s-body);
 }
 
+
 .theme-moss {
   --s-canvas: #0E3D28;
   --s-panel: #092B1B;     /* cards sit *into* the surface */
@@ -154,7 +155,7 @@
 @layer base {
   html {
     @apply scroll-smooth bg-forest-950;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 61px; /* compact sticky header height */
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }

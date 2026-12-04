@@ -123,10 +123,12 @@ export const Footer = () => {
             <span aria-hidden className="mx-2">·</span>
             4780 West Tropicana Ave. Suite 102, Las Vegas, NV 89103
           </p>
-          <p className="flex shrink-0 items-center gap-1.5">
-            Crafted with love for Ethiopian culinary tradition
-            <Heart className="h-3.5 w-3.5 fill-berbere-500 text-berbere-500" />
-          </p>
+          <div className="flex shrink-0 items-center gap-4">
+            <p className="flex items-center gap-1.5">
+              Crafted with love for Ethiopian culinary tradition
+              <Heart className="h-3.5 w-3.5 fill-berbere-500 text-berbere-500" />
+            </p>
+          </div>
         </div>
       </div>
     </footer>

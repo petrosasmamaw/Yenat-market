@@ -1,6 +1,8 @@
 import { STORE_INFO } from '../data/marketData.js';
 import { Truck, Check, Phone, MessageCircle, Building2, Home, ShieldCheck } from 'lucide-react';
 import { Reveal } from './Reveal.jsx';
+import { SafeImg } from './SafeImg.jsx';
+import { useSlotImage } from '../lib/siteData.jsx';
 
 const STREAMS = [
   {
@@ -20,6 +22,7 @@ const STREAMS = [
 ];
 
 export const DeliveryServiceSection = () => {
+  const vanImage = useSlotImage('delivery.van');
   return (
     <section id="delivery-service" className="theme-moss surface weave-left glow-moss section overflow-hidden">
       <div className="container-x">
@@ -45,24 +48,25 @@ export const DeliveryServiceSection = () => {
 
         <div className="mt-12 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-10">
           {/* Van photo */}
-          <Reveal as="figure" className="lg:col-span-7">
-            <div className="photo group aspect-square sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[560px]">
-              <img
-                src="https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1792350713/yenat_market/delivery/yenat_real_delivery_van.jpg"
+          <Reveal as="figure" className="lg:col-span-7 lg:self-center">
+            {/* frame matches the photo (4:3) so the whole van shows — no crop, no zoom */}
+            <div className="photo aspect-[4/3]">
+              <SafeImg
+                width={1000}
+                src={vanImage}
                 alt="Yenat Market delivery van delivering fresh Ethiopian groceries and meat across Las Vegas"
-                className="absolute inset-0 h-full w-full object-cover object-[38%_50%] transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                className="absolute inset-0 h-full w-full object-contain"
                 loading="lazy"
               />
-              <div className="photo-shade absolute inset-0" />
-              <span className="badge badge-gold absolute left-4 top-4 px-3 py-1.5 sm:left-5 sm:top-5">
+              <span className="badge badge-gold absolute left-3 top-3 px-3 py-1.5 sm:left-4 sm:top-4">
                 <Truck className="h-3.5 w-3.5" />
                 Yenat Mobile Delivery Van
               </span>
-              <figcaption className="absolute inset-x-5 bottom-5 sm:inset-x-8 sm:bottom-8">
-                <p className="h-sub">Serving Homes, Restaurants &amp; Event Venues Valley-Wide</p>
-                <p className="mt-2 text-[13px] font-medium text-gold-200 sm:text-[14px]">Spring Valley · Summerlin · Henderson · North Las Vegas · Strip Area</p>
-              </figcaption>
             </div>
+            <figcaption className="mt-4 px-1">
+              <p className="font-display text-[1.05rem] font-semibold text-ink sm:text-[1.15rem]">Serving Homes, Restaurants &amp; Event Venues Valley-Wide</p>
+              <p className="mt-1 text-[13px] font-medium text-gold-200">Spring Valley · Summerlin · Henderson · North Las Vegas · Strip Area</p>
+            </figcaption>
           </Reveal>
 
           {/* Streams */}

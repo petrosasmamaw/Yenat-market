@@ -3,11 +3,9 @@ import { createPortal } from 'react-dom';
 import { CELEBRITY_REVIEWS, STORE_INFO } from '../data/marketData.js';
 import { Star, Play, X, Video, BadgeCheck, Store, Quote } from 'lucide-react';
 import { Reveal } from './Reveal.jsx';
+import { SafeImg } from './SafeImg.jsx';
+import { useSlotImage } from '../lib/siteData.jsx';
 
-const FALLBACK = {
-  'helen-berhe': '/celebrities/helen_berhe.jpg',
-  'biniyam-shibre': '/celebrities/biniyam_shibre.jpg',
-};
 
 const STORE_FACTS = [
   { value: '10 AM – 12 AM', label: 'Open Daily until Midnight' },
@@ -17,6 +15,11 @@ const STORE_FACTS = [
 
 export const CelebrityReviewsSection = () => {
   const [selected, setSelected] = useState(null);
+  const storeImage = useSlotImage('store.inside');
+  const celebImages = {
+    'helen-berhe': useSlotImage('celebrity.helen-berhe'),
+    'biniyam-shibre': useSlotImage('celebrity.biniyam-shibre'),
+  };
 
   useEffect(() => {
     if (!selected) return;
@@ -58,12 +61,12 @@ export const CelebrityReviewsSection = () => {
                 className="relative block aspect-[4/3] overflow-hidden bg-forest-950 text-left"
                 aria-label={`Play review video from ${celeb.name}`}
               >
-                <img
-                  src={celeb.image}
+                <SafeImg
+                  width={600}
+                  src={celebImages[celeb.id]}
                   alt={`${celeb.name} at Yenat Market Las Vegas`}
                   className="h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
                   loading="lazy"
-                  onError={(e) => FALLBACK[celeb.id] && (e.currentTarget.src = FALLBACK[celeb.id])}
                 />
                 <span className="photo-shade absolute inset-0" />
                 <span className="badge badge-gold absolute left-4 top-4 px-3 py-1.5">
@@ -115,8 +118,9 @@ export const CelebrityReviewsSection = () => {
           <Reveal className="relative lg:col-span-6">
             <div className="pointer-events-none absolute -bottom-3 -left-3 hidden h-full w-full rounded-[30px] border border-gold-400/40 sm:block" aria-hidden />
             <div className="photo aspect-[3/2] sm:aspect-[2/1]">
-              <img
-                src="https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1792350716/yenat_market/store/inside_yenat_market_store.jpg"
+              <SafeImg
+                width={900}
+                src={storeImage}
                 alt="Inside Yenat Market Ethiopian grocery shelves and fresh butchery counter in Las Vegas"
                 className="h-full w-full object-cover"
                 loading="lazy"
@@ -173,7 +177,7 @@ export const CelebrityReviewsSection = () => {
               </div>
 
               <div className="relative flex aspect-[4/5] flex-col items-center justify-center bg-forest-950 p-6 text-center sm:aspect-video">
-                <img src={selected.image} alt={selected.name} className="absolute inset-0 h-full w-full object-cover opacity-25" />
+                <SafeImg width={800} src={celebImages[selected.id]} alt={selected.name} className="absolute inset-0 h-full w-full object-cover opacity-25" />
                 <div className="relative z-10 max-w-md space-y-3">
                   <span className="pulse-ring mx-auto grid h-16 w-16 place-items-center rounded-full bg-gold-400 text-forest-950">
                     <Play className="ml-1 h-7 w-7 fill-current" />

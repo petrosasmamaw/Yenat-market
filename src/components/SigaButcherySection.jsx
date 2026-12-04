@@ -3,43 +3,8 @@ import { Flame, Phone, MessageCircle, Truck, Leaf, Ban, Scale } from 'lucide-rea
 import { PhotoGallery } from './PhotoGallery.jsx';
 import { Reveal } from './Reveal.jsx';
 import { SafeImg } from './SafeImg.jsx';
+import { useSlot, useSlotImage } from '../lib/siteData.jsx';
 
-const GALLERY_SLIDES = [
-  {
-    mediaUrl: 'https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1795983967/yenat_market/site/ceremony/butcher-cutting-fresh.jpg',
-    title: 'Cut Fresh to Order at Our Butcher Counter',
-    caption: 'Every order is hand-carved in Suite 102 — tibs, kitfo and ceremony portions trimmed to your exact weight by the pound.',
-  },
-  {
-    // 8s clip played at 2x → shows for 4s
-    mediaUrl: 'https://res.cloudinary.com/dkcanqmko/video/upload/q_auto:good,vc_h264,f_mp4/v1795984005/yenat_market/site/ceremony/ceremony-video.mp4',
-    type: 'video',
-    playbackRate: 2,
-    duration: 4000,
-    title: 'Fresh From Our Butcher Counter',
-    caption: 'A quick look inside Yenat Market — fresh grass-fed cuts prepared by hand, sold by the pound.',
-  },
-  {
-    mediaUrl: 'https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1795983970/yenat_market/site/ceremony/van-hanging-beef.jpg',
-    title: 'Chilled Van Delivery — Whole Grass-Fed Beef Quarters',
-    caption: 'Fresh beef quarters hung on rails inside our refrigerated van, delivered cold and clean to your event, church hall or home.',
-  },
-  {
-    mediaUrl: 'https://res.cloudinary.com/dkcanqmko/image/upload/v1792346485/yenat_market/ceremony/ceremony_roasting_3.jpg',
-    title: 'Golden Charcoal Roasting for Festive Banquets',
-    caption: 'Hardwood charcoal-fired ceremonial roasting prepared on-site across Las Vegas for holiday banquets.',
-  },
-  {
-    mediaUrl: 'https://res.cloudinary.com/dkcanqmko/image/upload/v1794310733/yenat_market/ceremony/ceremony_hanging_cuts.jpg',
-    title: 'Custom Event Carcass & Prime Butchery Preparation',
-    caption: 'Freshly hung and aged whole and quarter grass-fed beef and lamb, expertly prepped for weddings, holidays, and large family banquets.',
-  },
-  {
-    mediaUrl: 'https://res.cloudinary.com/dkcanqmko/image/upload/v1792346481/yenat_market/ceremony/ceremony_roasting_1.jpg',
-    title: 'Ceremonial Whole Carcass Preparation & Butchery',
-    caption: 'Pasture-raised whole sheep & goats freshly prepared with traditional butcher mastery for weddings & celebrations.',
-  },
-];
 
 const SERVICES = [
   {
@@ -61,6 +26,16 @@ const GRASS_FED_POINTS = [
 ];
 
 export const SigaButcherySection = () => {
+  const galleryItems = useSlot('butchery.gallery');
+  const gallerySlides = galleryItems?.map((m) => ({
+    mediaUrl: m.url,
+    type: m.type === 'video' ? 'video' : undefined,
+    playbackRate: m.playbackRate || 1,
+    title: m.title,
+    caption: m.caption,
+  }));
+  const sheepGoatImage = useSlotImage('butchery.sheep-goat');
+
   return (
     <section id="siga-butchery" className="theme-moss surface glow-moss section overflow-hidden">
       <div className="container-x">
@@ -88,7 +63,11 @@ export const SigaButcherySection = () => {
 
           {/* Gallery */}
           <Reveal delay={0.1} className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
-            <PhotoGallery slides={GALLERY_SLIDES} label="Ceremony & butchery photos" />
+            {gallerySlides?.length ? (
+              <PhotoGallery slides={gallerySlides} label="Ceremony & butchery photos" />
+            ) : (
+              <div className="photo aspect-[3/4] max-h-[78svh] w-full animate-pulse bg-forest-900" aria-hidden />
+            )}
           </Reveal>
 
           {/* Services + actions */}
@@ -156,7 +135,7 @@ export const SigaButcherySection = () => {
             <div className="relative h-72 overflow-hidden md:col-span-4 md:h-auto md:min-h-[340px]">
               <SafeImg
                 width={700}
-                src="https://res.cloudinary.com/dkcanqmko/image/upload/c_crop,x_0,y_205,w_472,h_717/v1792346478/yenat_market/meat/sheep_goat_house_delivery.jpg"
+                src={sheepGoatImage}
                 alt="Whole and half grass-fed sheep and goat with direct home delivery in Las Vegas"
                 className="absolute inset-0 h-full w-full object-cover"
                 loading="lazy"

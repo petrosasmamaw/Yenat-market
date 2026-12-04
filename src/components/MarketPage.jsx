@@ -1,20 +1,11 @@
 import { useMemo, useState, useEffect } from 'react';
-import { MARKET_ITEMS } from '../data/marketData.js';
+import { useProducts } from '../lib/siteData.jsx';
+import { DEPARTMENTS } from '../../shared/departments.js';
 import { ArrowLeft, Search, X, SearchX } from 'lucide-react';
 import { SafeImg } from './SafeImg.jsx';
 
 // Display order + friendly labels for each department
-const CATEGORIES = [
-  { key: 'butchery', label: 'Fresh Butchery', amharic: 'ስጋ' },
-  { key: 'injera-bakery', label: 'Injera & Bakery', amharic: 'እንጀራ' },
-  { key: 'spices', label: 'Heritage Spices', amharic: 'ቅመማ ቅመም' },
-  { key: 'drinks', label: 'Beers & Drinks', amharic: 'መጠጦች' },
-  { key: 'coffee', label: 'Coffee & Ritual', amharic: 'ቡና' },
-  { key: 'grains-pantry', label: 'Grains & Pantry', amharic: '' },
-  { key: 'cultural', label: 'Cultural Goods', amharic: '' },
-];
-
-const SIGNATURE_IDS = new Set(['siga-ye-tibs', 'siga-ye-kitfo', 'siga-ye-tire', 'siga-ye-chkna']);
+const CATEGORIES = DEPARTMENTS.map((d) => ({ key: d.key, label: d.short, amharic: d.amharic }));
 
 export const ProductCard = ({ item, onSelect }) => (
   <button
@@ -24,7 +15,7 @@ export const ProductCard = ({ item, onSelect }) => (
   >
     <span className="relative block aspect-square overflow-hidden bg-panel-2">
       <SafeImg src={item.image} width={600} alt={item.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.07]" loading="lazy" />
-      {SIGNATURE_IDS.has(item.id) && (
+      {item.isSignature && (
         <span className="badge badge-red absolute left-2 top-2 px-2 text-[9.5px]">
           Signature
         </span>
@@ -42,6 +33,8 @@ export const ProductCard = ({ item, onSelect }) => (
 export const MarketPage = ({ onSelectItem }) => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
+  const products = useProducts();
+  const MARKET_ITEMS = useMemo(() => products ?? [], [products]);
 
 
   useEffect(() => {
@@ -52,7 +45,7 @@ export const MarketPage = ({ onSelectItem }) => {
     const c = {};
     for (const item of MARKET_ITEMS) c[item.department] = (c[item.department] || 0) + 1;
     return c;
-  }, []);
+  }, [MARKET_ITEMS]);
 
   const q = query.trim().toLowerCase();
 
@@ -64,7 +57,7 @@ export const MarketPage = ({ onSelectItem }) => {
           (category === 'all' || item.department === category) &&
           (!q || item.name.toLowerCase().includes(q) || item.amharicName.includes(query.trim()))
       ),
-    [q, query, category]
+    [MARKET_ITEMS, q, query, category]
   );
 
   // Group by category when browsing everything without a search
@@ -161,7 +154,11 @@ export const MarketPage = ({ onSelectItem }) => {
           )}
         </p>
 
-        {results.length === 0 ? (
+        {products === null ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true">
+            {Array.from({ length: 8 }, (_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-[18px] bg-panel" />)}
+          </div>
+        ) : results.length === 0 ? (
           <div className="flex flex-col items-center rounded-3xl border border-line bg-panel px-6 py-14 text-center">
             <SearchX className="h-10 w-10 text-muted" />
             <p className="mt-4 font-display text-xl font-semibold text-ink">No products found</p>

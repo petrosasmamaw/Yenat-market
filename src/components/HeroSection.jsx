@@ -1,6 +1,8 @@
 import { ArrowRight, Clock, MapPin, BadgeCheck, Navigation } from 'lucide-react';
 import { STORE_INFO } from '../data/marketData.js';
 import { Rise } from './Reveal.jsx';
+import { SafeImg } from './SafeImg.jsx';
+import { useSlotImage } from '../lib/siteData.jsx';
 
 const HIGHLIGHTS = [
   { icon: Clock, label: 'Open daily', value: '10 AM – Midnight' },
@@ -12,6 +14,7 @@ const HIGHLIGHTS = [
 const BAND = ['Fresh Butchery', 'Warm Teff Injera', 'Delivery Van', 'Spices & Coffee', STORE_INFO.amharicName, 'Mother’s Market'];
 
 export const HeroSection = () => {
+  const heroImage = useSlotImage('hero.sign');
   return (
     <section className="theme-dark surface glow-dark relative overflow-hidden">
       <div className="container-x">
@@ -74,8 +77,9 @@ export const HeroSection = () => {
 
             <div className="arch-ring p-[3px] shadow-[0_50px_80px_-40px_rgb(0_0_0/0.9)]">
               <div className="arch relative aspect-[4/5] overflow-hidden bg-forest-950">
-                <img
-                  src="https://res.cloudinary.com/dkcanqmko/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1795984015/yenat_market/site/root/hero-yenat-sign.jpg"
+                <SafeImg
+                  width={800}
+                  src={heroImage}
                   alt="Welcome to Yenat Market Las Vegas sign"
                   className="hero-kenburns h-full w-full object-cover object-[50%_36%]"
                   loading="eager"

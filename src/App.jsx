@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { AnnouncementBar } from './components/AnnouncementBar';
 import { Header } from './components/Header';
+import { scrollToSection, handleSectionLinkClick } from './lib/scrollToSection.js';
 import { HeroSection } from './components/HeroSection';
 import { SigaButcherySection } from './components/SigaButcherySection';
 import { DepartmentsShowcase } from './components/DepartmentsShowcase';
@@ -19,9 +20,16 @@ import { ItemDetailModal } from './components/ItemDetailModal';
 import { MobileQuickBar } from './components/MobileQuickBar';
 import { MarketPage } from './components/MarketPage';
 
-// Tiny hash router: "#/market" → Market page, anything else → home page.
+// Admin is loaded only when someone opens #/admin (keeps the public site light)
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
+
+// Tiny hash router: "#/market" → Market page, "#/admin" → admin, anything else → home page.
 // (Section anchors like "#departments" keep working on the home page.)
-const getRoute = () => (window.location.hash.startsWith('#/market') ? 'market' : 'home');
+const getRoute = () => {
+  const h = window.location.hash;
+  if (h.startsWith('#/admin')) return 'admin';
+  return h.startsWith('#/market') ? 'market' : 'home';
+};
 
 export default function App() {
   const [selectedItem, setSelectedItem] = useState(null);
@@ -37,13 +45,12 @@ export default function App() {
     const onHash = () => {
       const next = getRoute();
       setRoute((prev) => {
-        if (prev === 'market' && next === 'home') {
+        if (prev !== 'home' && next === 'home') {
           // Coming back home: go to the linked section, or the top
           const id = window.location.hash.slice(1);
           requestAnimationFrame(() => {
             const el = id && !id.startsWith('/') ? document.getElementById(id) : null;
-            if (el) el.scrollIntoView();
-            else window.scrollTo({ top: 0 });
+            if (!el || !scrollToSection(id, { smooth: false })) window.scrollTo({ top: 0 });
           });
         }
         return next;
@@ -51,11 +58,26 @@ export default function App() {
       setSelectedItem(null);
     };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    // in-page section links (navbar, mobile menu, buttons) → exact scroll under the sticky header
+    document.addEventListener('click', handleSectionLinkClick);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      document.removeEventListener('click', handleSectionLinkClick);
+    };
   }, []);
 
   const openItem = useCallback((item) => setSelectedItem(item), []);
   const closeItem = useCallback(() => setSelectedItem(null), []);
+
+  if (route === 'admin') {
+    return (
+      <div className="theme-dark min-h-screen bg-canvas text-body">
+        <Suspense fallback={null}>
+          <AdminApp />
+        </Suspense>
+      </div>
+    );
+  }
 
   return (
     <div className="theme-dark min-h-screen flex flex-col overflow-x-hidden bg-canvas text-body">

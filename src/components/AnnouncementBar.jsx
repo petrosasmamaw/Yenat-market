@@ -1,4 +1,4 @@
-import { Clock, Phone, MessageCircle, MapPin } from 'lucide-react';
+import { Clock, Phone, MessageCircle, MapPin, Lock } from 'lucide-react';
 import { STORE_INFO } from '../data/marketData.js';
 
 const Dot = () => <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-berbere-500" />;
@@ -25,6 +25,15 @@ export const AnnouncementBar = () => {
           >
             <MessageCircle className="h-3 w-3" aria-hidden />
             WhatsApp
+          </a>
+          <a
+            href="#/admin"
+            rel="nofollow"
+            aria-label="Admin sign in"
+            title="Admin"
+            className="flex h-6 w-6 items-center justify-center rounded-full border border-white/15 text-muted transition-colors hover:border-gold-400 hover:text-ink"
+          >
+            <Lock className="h-3 w-3" aria-hidden />
           </a>
         </div>
       </div>
@@ -60,6 +69,14 @@ export const AnnouncementBar = () => {
           >
             <MessageCircle className="h-3.5 w-3.5" aria-hidden />
             WhatsApp
+          </a>
+          <a
+            href="#/admin"
+            rel="nofollow"
+            className="flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1 text-[12px] font-semibold text-muted transition-colors hover:border-gold-400 hover:text-ink"
+          >
+            <Lock className="h-3 w-3" aria-hidden />
+            Admin
           </a>
           <Dot />
           <span className="hidden lg:inline">

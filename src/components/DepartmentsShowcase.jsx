@@ -1,12 +1,11 @@
 import { useState, useMemo } from 'react';
-import { MARKET_ITEMS, STORE_INFO } from '../data/marketData.js';
+import { STORE_INFO } from '../data/marketData.js';
+import { useProducts } from '../lib/siteData.jsx';
 import { ProductCard } from './MarketPage.jsx';
 import { Reveal } from './Reveal.jsx';
 import { Search, Sparkles, Box, ArrowRight, ArrowUpRight, Grid, Layers } from 'lucide-react';
 import { SafeImg } from './SafeImg.jsx';
 
-// Signature butchery cuts shown first in the default view
-const SIGNATURE_CUT_IDS = ['siga-ye-tibs', 'siga-ye-kitfo', 'siga-ye-tire', 'siga-ye-chkna'];
 
 export const DepartmentsShowcase = ({
   onSelectItem,
@@ -16,10 +15,13 @@ export const DepartmentsShowcase = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [freshOnly, setFreshOnly] = useState(false);
   const [bulkOnly, setBulkOnly] = useState(false);
+  const products = useProducts();
+  const loading = products === null;
+  const MARKET_ITEMS = products ?? [];
 
   const categories = [
     { key: 'all-curated', label: 'Featured (Default)' },
-    { key: 'all-full', label: 'All 20 Products' },
+    { key: 'all-full', label: `All ${MARKET_ITEMS.length} Products` },
     { key: 'injera-bakery', label: 'Injera & Bakery' },
     { key: 'butchery', label: 'Fresh Butchery (ስጋ)' },
     { key: 'coffee', label: 'Coffee & Ritual (ቡና)' },
@@ -70,12 +72,12 @@ export const DepartmentsShowcase = ({
       }
       return true;
     });
-  }, [activeTab, searchQuery, freshOnly, bulkOnly]);
+  }, [MARKET_ITEMS, activeTab, searchQuery, freshOnly, bulkOnly]);
 
   // Curated view = the 4 signature butchery cuts on top, then 1 item from every other aisle
   const signatureCuts = useMemo(
-    () => SIGNATURE_CUT_IDS.map((id) => MARKET_ITEMS.find((item) => item.id === id)).filter(Boolean),
-    []
+    () => MARKET_ITEMS.filter((item) => item.isSignature),
+    [MARKET_ITEMS]
   );
 
   const onePerAisle = useMemo(() => {
@@ -88,7 +90,7 @@ export const DepartmentsShowcase = ({
       }
     }
     return picks;
-  }, []);
+  }, [MARKET_ITEMS]);
 
   const displayedItems = isDefaultCuratedView ? [...signatureCuts, ...onePerAisle] : filteredItems;
 
@@ -198,9 +200,9 @@ export const DepartmentsShowcase = ({
             <span className="amharic shrink-0 text-[13px] font-semibold text-accent">የንጹህ ስጋ</span>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {signatureCuts.map((item) => (
-              <ProductCard key={item.id} item={item} onSelect={onSelectItem} />
-            ))}
+            {loading
+              ? Array.from({ length: 4 }, (_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-[18px] bg-panel" />)
+              : signatureCuts.map((item) => <ProductCard key={item.id} item={item} onSelect={onSelectItem} />)}
           </div>
           <a href="#/market" className="btn btn-primary mt-6 w-full">
             Explore more products
@@ -286,7 +288,7 @@ export const DepartmentsShowcase = ({
                 <span>Showing <strong className="text-ink">4 signature cuts</strong> + <strong className="text-ink">1 favorite per aisle</strong></span>
                 <button type="button" onClick={() => setShowAllProducts(true)} className="inline-flex items-center gap-1.5 font-bold text-accent underline-offset-4 hover:underline">
                   <Grid className="h-3.5 w-3.5" />
-                  List All 20 Products
+                  List All {MARKET_ITEMS.length} Products
                 </button>
               </>
             ) : (
@@ -306,7 +308,19 @@ export const DepartmentsShowcase = ({
         </div>
 
         {/* Grid */}
-        {displayedItems.length === 0 ? (
+        {loading ? (
+          <div className="mt-12 grid grid-cols-2 gap-5 lg:grid-cols-4" aria-busy="true" aria-label="Loading products">
+            {Array.from({ length: 8 }, (_, i) => (
+              <div key={i} className="card overflow-hidden">
+                <div className="aspect-[4/3] animate-pulse bg-panel-2" />
+                <div className="space-y-2.5 p-5">
+                  <div className="h-3 w-1/3 animate-pulse rounded bg-panel-2" />
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-panel-2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : displayedItems.length === 0 ? (
           <div className="card mt-10 px-6 py-16 text-center">
             <p className="h-sub">No market items match your search criteria.</p>
             <p className="meta mt-2 text-[14px]">Try searching for "injera", "ambasha", "tibs", "berbere", or "heineken".</p>
@@ -344,7 +358,7 @@ export const DepartmentsShowcase = ({
           </div>
         ) : (
           <div key={`${activeTab}-${showAllProducts}`} className="animate-card-switch mt-10 grid grid-cols-2 gap-6 lg:grid-cols-3">
-            {displayedItems.map((item) => renderCard(item, { signature: SIGNATURE_CUT_IDS.includes(item.id) }))}
+            {displayedItems.map((item) => renderCard(item, { signature: item.isSignature }))}
           </div>
         )}
 
@@ -360,7 +374,7 @@ export const DepartmentsShowcase = ({
               </p>
             </div>
             <button type="button" onClick={() => setShowAllProducts(true)} className="btn btn-gold group shrink-0">
-              List All 20 Market Products
+              List All {MARKET_ITEMS.length} Market Products
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45" />
             </button>
           </Reveal>
