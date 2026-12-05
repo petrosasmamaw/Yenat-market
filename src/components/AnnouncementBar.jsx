@@ -33,8 +33,8 @@ export const AnnouncementBar = () => {
             onTouchStart={prefetchAdmin}
             onFocus={prefetchAdmin}
             rel="nofollow"
-            aria-label="Admin sign in"
-            title="Admin"
+            aria-label="Staff sign in"
+            title="Staff"
             className="flex h-6 w-6 items-center justify-center rounded-full border border-white/15 text-muted transition-colors hover:border-gold-400 hover:text-ink"
           >
             <Lock className="h-3 w-3" aria-hidden />
@@ -83,7 +83,7 @@ export const AnnouncementBar = () => {
             className="flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1 text-[12px] font-semibold text-muted transition-colors hover:border-gold-400 hover:text-ink"
           >
             <Lock className="h-3 w-3" aria-hidden />
-            Admin
+            Staff
           </a>
           <Dot />
           <span className="hidden lg:inline">
