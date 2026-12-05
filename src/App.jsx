@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { loadAdminApp, prefetchAdmin } from './lib/adminPrefetch.js';
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { AnnouncementBar } from './components/AnnouncementBar';
 import { Header } from './components/Header';
@@ -21,7 +22,8 @@ import { MobileQuickBar } from './components/MobileQuickBar';
 import { MarketPage } from './components/MarketPage';
 
 // Admin is loaded only when someone opens #/admin (keeps the public site light)
-const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
+// cookie check starts in parallel with downloading the admin code
+const AdminApp = lazy(() => (prefetchAdmin(), loadAdminApp()));
 
 // Tiny hash router: "#/market" → Market page, "#/admin" → admin, anything else → home page.
 // (Section anchors like "#departments" keep working on the home page.)
@@ -72,7 +74,7 @@ export default function App() {
   if (route === 'admin') {
     return (
       <div className="theme-dark min-h-screen bg-canvas text-body">
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="min-h-screen bg-forest-950" />}>
           <AdminApp />
         </Suspense>
       </div>

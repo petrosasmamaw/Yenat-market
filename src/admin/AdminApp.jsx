@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
 import { ArrowLeft, Eye, Home, EyeOff, Image as ImageIcon, Lock, LogOut, Package } from 'lucide-react';
 import { api } from '../lib/api.js';
+import { takeSession } from '../lib/adminPrefetch.js';
 import { useSiteRefresh } from '../lib/siteData.jsx';
 import { ImagesPanel } from './ImagesPanel.jsx';
 import { ProductsPanel } from './ProductsPanel.jsx';
@@ -37,15 +38,19 @@ const saveHint = (a) => {
   }
 };
 
-const SignIn = ({ onSignedIn }) => {
+// `checking` = the saved session cookie is being verified: the form shows right away,
+// but the button waits ("Signing in…"). Valid cookie → straight to the dashboard.
+const SignIn = ({ onSignedIn, checking = false, offline = false, onRetry }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const working = busy || checking;
 
   const submit = async (e) => {
     e.preventDefault();
+    if (working) return;
     if (!email.trim() || !password) return setError('Enter your email and password.');
     setBusy(true);
     setError('');
@@ -119,15 +124,21 @@ const SignIn = ({ onSignedIn }) => {
             </Field>
           </div>
 
+          {offline && !error && (
+            <p className="mt-4 rounded-xl border border-gold-400/30 bg-gold-400/10 px-3.5 py-2.5 text-[13px] font-medium text-gold-300" role="status">
+              Can’t reach the server. Check your connection —{' '}
+              <button type="button" onClick={onRetry} className="font-semibold underline underline-offset-2">try again</button>
+            </p>
+          )}
           {error && (
             <p className="mt-4 rounded-xl border border-berbere-400/30 bg-berbere-900/30 px-3.5 py-2.5 text-[13px] font-medium text-berbere-300" role="alert">
               {error}
             </p>
           )}
 
-          <button type="submit" disabled={busy} className="btn btn-gold mt-6 w-full disabled:opacity-60">
-            {busy && <Spinner />}
-            {busy ? 'Signing in…' : 'Sign in'}
+          <button type="submit" disabled={working} aria-busy={working} className="btn btn-gold mt-6 w-full disabled:opacity-60">
+            {working && <Spinner />}
+            {working ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
       </div>
@@ -163,11 +174,12 @@ function AdminShell() {
     setOffline(false);
     for (let i = 0; i < 3; i++) {
       try {
-        const d = await api('auth');
+        // first try reuses the check started when the Admin button was hovered/touched
+        const d = await ((i === 0 && takeSession()) || api('auth'));
         return setAdmin(d.admin);
       } catch (err) {
         if (err.status === 401) return setAdmin(null);
-        await new Promise((r) => setTimeout(r, 800 * (i + 1)));
+        await new Promise((r) => setTimeout(r, 400 * (i + 1)));
       }
     }
     setOffline(true); // an optimistic shell (if shown) stays open; otherwise a retry screen
@@ -200,22 +212,9 @@ function AdminShell() {
     setAdmin(null);
   };
 
-  if (admin === undefined) {
-    return (
-      <div className="surface glow-dark grid min-h-screen place-items-center px-4 text-center text-muted">
-        {offline ? (
-          <div>
-            <p className="font-display text-[18px] font-semibold text-ink">Can’t reach the server</p>
-            <p className="mt-1 text-[13.5px]">Check your internet connection and try again.</p>
-            <button type="button" onClick={checkSession} className="btn btn-gold btn-sm mt-5">Try again</button>
-          </div>
-        ) : (
-          <span className="flex items-center gap-2.5 text-[13.5px]"><Spinner className="h-5 w-5" /> Opening admin…</span>
-        )}
-      </div>
-    );
-  }
-  if (!admin) return <SignIn onSignedIn={setAdmin} />;
+  // checking the cookie → the sign-in page shows instantly with its button waiting;
+  // a valid cookie jumps to the dashboard, otherwise the button becomes active.
+  if (!admin) return <SignIn onSignedIn={setAdmin} checking={admin === undefined && !offline} offline={offline} onRetry={checkSession} />;
 
   return (
     <AdminUiProvider>

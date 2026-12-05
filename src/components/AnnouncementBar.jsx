@@ -1,5 +1,6 @@
 import { Clock, Phone, MessageCircle, MapPin, Lock } from 'lucide-react';
 import { STORE_INFO } from '../data/marketData.js';
+import { prefetchAdmin } from '../lib/adminPrefetch.js';
 
 const Dot = () => <span aria-hidden="true" className="h-1 w-1 rotate-45 bg-berbere-500" />;
 
@@ -28,6 +29,9 @@ export const AnnouncementBar = () => {
           </a>
           <a
             href="#/admin"
+            onPointerEnter={prefetchAdmin}
+            onTouchStart={prefetchAdmin}
+            onFocus={prefetchAdmin}
             rel="nofollow"
             aria-label="Admin sign in"
             title="Admin"
@@ -72,6 +76,9 @@ export const AnnouncementBar = () => {
           </a>
           <a
             href="#/admin"
+            onPointerEnter={prefetchAdmin}
+            onTouchStart={prefetchAdmin}
+            onFocus={prefetchAdmin}
             rel="nofollow"
             className="flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-1 text-[12px] font-semibold text-muted transition-colors hover:border-gold-400 hover:text-ink"
           >
